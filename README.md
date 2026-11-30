@@ -332,6 +332,8 @@ compte a le droit `articles.bom_import`, et reste grisée sinon.
 | Sous-ensemble au premier niveau | une ligne pour lui, pas ses pièces |
 | Composant virtuel du premier niveau | incomplète, motif « composant virtuel : Pièce3 » |
 | Composant virtuel d'un sous-ensemble (`Corps^A10-00000-00`) | ignoré : ni absent, ni incomplet |
+| Composant virtuel exclu de la nomenclature | écarté, comme tout composant exclu : ni virtuel, ni absent |
+| Rien à nomenclaturer (tableau vide, composants tous exclus, supprimés ou enveloppes) | envoyée vide et complète ; une nouvelle révision la remplacera |
 | Ensemble en échec, plan et assemblage inchangés | non rouvert au passage suivant |
 | Nouvelle révision libérée (pièce ajoutée / retirée / quantité) | 200 `ok`, nouvelle version, écart affiché ; l'ancienne visible dans l'historique de la fiche |
 | Nouvelle révision sans changement de composants | 200 `ok` (nouvelle version, écart vide) |
