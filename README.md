@@ -264,34 +264,56 @@ nomenclature au premier niveau. Dans **Outils › Base articles…**, la case «
 documents et nomenclatures (BOM) » les ajoute à la campagne ; elle se coche d'office quand le
 compte a le droit `articles.bom_import`, et reste grisée sinon.
 
-- **Lecture** : les composants directs de la configuration active, sous-ensembles compris
-  (une ligne pour eux, pas leurs pièces). Supprimés, exclus de la nomenclature et enveloppes
-  sont ignorés ; les instances d'une même référence sont additionnées. Un composant virtuel,
-  ou un fichier sans numéro valide, rend la nomenclature incomplète : aucune référence n'est
-  devinée. Une pièce dont le fichier manque sur le poste — SolidWorks la charge alors
-  « supprimée » sans rien dire — n'est jamais écartée : elle rend la nomenclature incomplète.
-  L'assemblage est ouvert en lecture seule, une seule fois, et jamais enregistré.
-- **Avant l'ouverture**, les fichiers référencés par l'assemblage doivent être sur le poste.
-  Le coffre PDM Standard n'ouvre pas son API : AskThem ne peut pas les y chercher. S'il en
-  manque, faire « Obtenir la dernière version » sur le coffre (clic droit sur
-  `C: _LynceeTec`), puis relancer.
-- **Journal de contrôle** : pour chaque ensemble, composants vus, lignes envoyées, composants
-  écartés (avec le motif) et non chargés ; les documents ont leur propre ligne.
+- **Source 1 — le tableau de nomenclature du plan.** Quand le `.SLDDRW` en porte un, il est
+  lu dans la même ouverture que le PDF, sans charger les composants : c'est le document
+  libéré, le même que l'export Excel du tableau. « Premier niveau » : toutes les lignes ;
+  « indenté » : les lignes dont le numéro d'article n'a pas de point ; « pièces seulement » :
+  non utilisé. Colonnes reconnues : `QTY` / Qté et `N°Ref` / Part Number / N° de pièce. La
+  configuration du tableau est notée dans `source.configuration`.
+- **Source 2 (repli) — l'assemblage**, dans la configuration du tableau du plan, sinon
+  `Default` / `Défaut`, sinon l'active : ses composants directs, sous-ensembles compris (une
+  ligne pour eux, pas leurs pièces). Seuls les composants à l'état « supprimé »
+  (`GetSuppression2`), exclus de la nomenclature ou enveloppes sont écartés : un composant
+  allégé compte. Les instances d'une même référence sont additionnées. Une pièce dont le
+  fichier manque sur le poste — SolidWorks la charge alors « supprimée » sans rien dire —
+  n'est jamais écartée : elle rend la nomenclature incomplète. L'assemblage est ouvert en
+  lecture seule et jamais enregistré.
+- **Incomplète** : composant virtuel du premier niveau (motif « composant virtuel : Pièce3 »),
+  référence sans numéro valide, quantité illisible, pièce non chargée. Aucune référence n'est
+  devinée ; les noms partent dans `client_missing`, le motif reste court.
+- **Fichiers absents.** Les fichiers référencés par l'assemblage doivent être sur le poste
+  pour le STEP et pour le repli. Le coffre PDM Standard n'ouvre pas son API : AskThem ne peut
+  pas les y chercher. S'il en manque, faire « Obtenir la dernière version » sur le coffre
+  (clic droit sur `C:\00_LynceeTec`), puis relancer. Les composants virtuels (`Nom^Parent`)
+  ne sont pas des fichiers du coffre et ne comptent jamais comme absents.
+- **Journal de contrôle** : pour chaque ensemble, la source (tableau du plan ou assemblage) et
+  sa configuration, composants vus, lignes envoyées, composants écartés (avec le motif) et non
+  chargés ; les documents ont leur propre ligne. Pour un ensemble en échec : configurations,
+  codes d'ouverture de SolidWorks, et l'état de chaque composant.
 - **Envoi** : seulement si l'état PDM figure parmi les états libérés (un état vide refuse la
-  nomenclature), si la révision est renseignée, et si le plan et le modèle portent la même
-  révision. La nomenclature part après les documents, avec leur révision et leur date.
+  nomenclature) et si la révision est renseignée. Lue dans le tableau du plan, la
+  nomenclature porte la révision du plan ; en repli sur l'assemblage, le plan et le modèle
+  doivent porter la même révision. La nomenclature part après les documents, avec leur
+  révision et leur date.
+- **Échecs** : un ensemble en échec est retenu sur le poste avec l'empreinte de son plan et
+  de son assemblage, et n'est rouvert que si l'un des deux change, si l'inventaire demande une
+  relecture, ou par « Comparer toutes les BOM ».
 - **Révisions** : toutes les nomenclatures de l'inventaire sont lues en un appel. Même
-  empreinte du `.SLDASM`, aucune relance, dernier dépôt complet et version non manuelle :
-  l'assemblage n'est pas rouvert. Sinon : même révision et même contenu → confirmée ;
+  empreinte du plan et du `.SLDASM`, aucune relance, dernier dépôt complet et version non
+  manuelle : l'ensemble n'est pas rouvert. Sinon : même révision et même contenu → confirmée ;
   même révision qu'une saisie manuelle, contenu différent → la version du PDM la remplace ;
   même révision AskThem, contenu différent → rien n'est envoyé, il faut libérer une nouvelle
   révision ; révision déjà connue mais antérieure → rien n'est envoyé ; nouvelle révision →
   envoyée, l'écart est affiché.
 - **Boutons** : « Mettre à jour les BOM » applique ces règles aux seuls ensembles ;
-  « Comparer toutes les BOM » relit tous les ensembles non désactivés, même inchangés. Aucun
-  des deux ne réexporte les documents.
-- **En fin de traitement**, les nomenclatures non intégrées (pièces manquantes, contenu
-  modifié sans nouvelle révision) sont listées dans une fenêtre avec un bouton « Copier ».
+  « Comparer toutes les BOM » relit tous les ensembles non désactivés, même inchangés ou en
+  échec. Aucun des deux ne réexporte les documents : le bilan dit combien restent à produire.
+- **En fin de traitement**, les nomenclatures non intégrées (pièces manquantes, motif,
+  contenu modifié sans nouvelle révision) sont listées dans une fenêtre avec un bouton
+  « Copier ».
+- **Retrait des publiés à tort** : la confirmation liste chaque article avec son état PDM ;
+  l'état est relu juste avant le retrait, et chaque document retiré est journalisé. Aucun
+  autre chemin ne supprime de document.
 
 ### Tests manuels
 
@@ -301,10 +323,16 @@ compte a le droit `articles.bom_import`, et reste grisée sinon.
 | Ensemble non libéré (état « En cours ») | ni documents ni BOM ; rien envoyé |
 | Ensemble avec état vide | ni documents (un état illisible n'est pas libéré) ni BOM |
 | Un composant absent de l'inventaire | 422 `incomplete`, rien intégré, récapitulatif |
+| Plan avec tableau « premier niveau » | lu dans le plan, révision du plan, configuration du tableau dans `source.configuration` |
+| Plan avec tableau « indenté » | seules les lignes sans point (1, 2, 3) ; 2.1, 2.2 ignorées |
+| Plan avec tableau « pièces seulement » | non utilisé, repli sur l'assemblage |
+| Plan sans tableau, composants allégés | lus (`A13-00000-01` : 6 lignes) |
 | Composant supprimé, exclu de la nomenclature ou enveloppe | ignoré |
 | 3 instances de la même vis | une ligne, quantité 3 |
 | Sous-ensemble au premier niveau | une ligne pour lui, pas ses pièces |
-| Composant virtuel | incomplète, motif « composant virtuel » |
+| Composant virtuel du premier niveau | incomplète, motif « composant virtuel : Pièce3 » |
+| Composant virtuel d'un sous-ensemble (`Corps^A10-00000-00`) | ignoré : ni absent, ni incomplet |
+| Ensemble en échec, plan et assemblage inchangés | non rouvert au passage suivant |
 | Nouvelle révision libérée (pièce ajoutée / retirée / quantité) | 200 `ok`, nouvelle version, écart affiché ; l'ancienne visible dans l'historique de la fiche |
 | Nouvelle révision sans changement de composants | 200 `ok` (nouvelle version, écart vide) |
 | Même révision réenregistrée sans changement | `unchanged`, rien réécrit |
