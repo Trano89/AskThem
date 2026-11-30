@@ -256,6 +256,59 @@ Une demande ne mélange jamais les deux mondes. Une offre accepte l'un ou l'autr
 les deux à la fois ; une fabrication ne porte que du sur mesure ; une commande catalogue que
 du catalogue.
 
+## Ensembles et nomenclatures (BOM)
+
+Les ensembles — caractère Y de la référence à `0` (assemblage complet) ou `1`
+(sous-ensemble) — sont publiés dans l'inventaire comme les pièces, avec en plus leur
+nomenclature au premier niveau. Dans **Outils › Base articles…**, la case « Ensembles :
+documents et nomenclatures (BOM) » les ajoute à la campagne ; elle se coche d'office quand le
+compte a le droit `articles.bom_import`, et reste grisée sinon.
+
+- **Lecture** : les composants directs de la configuration active, sous-ensembles compris
+  (une ligne pour eux, pas leurs pièces). Supprimés, exclus de la nomenclature et enveloppes
+  sont ignorés ; les instances d'une même référence sont additionnées. Un composant virtuel,
+  ou un fichier sans numéro valide, rend la nomenclature incomplète : aucune référence n'est
+  devinée. L'assemblage est ouvert en lecture seule, une seule fois, et jamais enregistré.
+- **Envoi** : seulement si l'état PDM figure parmi les états libérés (un état vide refuse la
+  nomenclature), si la révision est renseignée, et si le plan et le modèle portent la même
+  révision. La nomenclature part après les documents, avec leur révision et leur date.
+- **Révisions** : toutes les nomenclatures de l'inventaire sont lues en un appel. Même
+  empreinte du `.SLDASM`, aucune relance, dernier dépôt complet et version non manuelle :
+  l'assemblage n'est pas rouvert. Sinon : même révision et même contenu → confirmée ;
+  même révision qu'une saisie manuelle, contenu différent → la version du PDM la remplace ;
+  même révision AskThem, contenu différent → rien n'est envoyé, il faut libérer une nouvelle
+  révision ; révision déjà connue mais antérieure → rien n'est envoyé ; nouvelle révision →
+  envoyée, l'écart est affiché.
+- **Boutons** : « Mettre à jour les BOM » applique ces règles aux seuls ensembles ;
+  « Comparer toutes les BOM » relit tous les ensembles non désactivés, même inchangés. Aucun
+  des deux ne réexporte les documents.
+- **En fin de traitement**, les nomenclatures non intégrées (pièces manquantes, contenu
+  modifié sans nouvelle révision) sont listées dans une fenêtre avec un bouton « Copier ».
+
+### Tests manuels
+
+| Cas | Attendu |
+|---|---|
+| Ensemble libéré, tous les composants existent, jamais déposé | 200 `ok`, `changes: null`, BOM activée et visible dans l'inventaire |
+| Ensemble non libéré (état « En cours ») | ni documents ni BOM ; rien envoyé |
+| Ensemble avec état vide | ni documents (un état illisible n'est pas libéré) ni BOM |
+| Un composant absent de l'inventaire | 422 `incomplete`, rien intégré, récapitulatif |
+| Composant supprimé, exclu de la nomenclature ou enveloppe | ignoré |
+| 3 instances de la même vis | une ligne, quantité 3 |
+| Sous-ensemble au premier niveau | une ligne pour lui, pas ses pièces |
+| Composant virtuel | incomplète, motif « composant virtuel » |
+| Nouvelle révision libérée (pièce ajoutée / retirée / quantité) | 200 `ok`, nouvelle version, écart affiché ; l'ancienne visible dans l'historique de la fiche |
+| Nouvelle révision sans changement de composants | 200 `ok` (nouvelle version, écart vide) |
+| Même révision réenregistrée sans changement | `unchanged`, rien réécrit |
+| Même révision, composants changés, version AskThem | non envoyée, récapitulatif « libérer une nouvelle révision » |
+| Même révision qu'une saisie manuelle, contenu différent | 200 `ok`, la version du PDM remplace la saisie |
+| Même révision qu'une saisie manuelle, même contenu | `unchanged`, la version devient `askthem` |
+| Révision antérieure dans le PDM | non envoyée |
+| Plan et modèle à des révisions différentes | BOM non envoyée, motif dans le journal |
+| BOM désactivée dans l'inventaire | ignorée, sans erreur |
+| « Redemander l'extraction » dans l'inventaire | relu même si l'empreinte n'a pas bougé |
+| Empreinte inchangée, pas de relance | assemblage non rouvert |
+
 ## Dossier de sortie
 
 ```
