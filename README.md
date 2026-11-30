@@ -268,7 +268,15 @@ compte a le droit `articles.bom_import`, et reste grisée sinon.
   (une ligne pour eux, pas leurs pièces). Supprimés, exclus de la nomenclature et enveloppes
   sont ignorés ; les instances d'une même référence sont additionnées. Un composant virtuel,
   ou un fichier sans numéro valide, rend la nomenclature incomplète : aucune référence n'est
-  devinée. L'assemblage est ouvert en lecture seule, une seule fois, et jamais enregistré.
+  devinée. Une pièce dont le fichier manque sur le poste — SolidWorks la charge alors
+  « supprimée » sans rien dire — n'est jamais écartée : elle rend la nomenclature incomplète.
+  L'assemblage est ouvert en lecture seule, une seule fois, et jamais enregistré.
+- **Avant l'ouverture**, les fichiers référencés par l'assemblage doivent être sur le poste.
+  Le coffre PDM Standard n'ouvre pas son API : AskThem ne peut pas les y chercher. S'il en
+  manque, faire « Obtenir la dernière version » sur le coffre (clic droit sur
+  `C: _LynceeTec`), puis relancer.
+- **Journal de contrôle** : pour chaque ensemble, composants vus, lignes envoyées, composants
+  écartés (avec le motif) et non chargés ; les documents ont leur propre ligne.
 - **Envoi** : seulement si l'état PDM figure parmi les états libérés (un état vide refuse la
   nomenclature), si la révision est renseignée, et si le plan et le modèle portent la même
   révision. La nomenclature part après les documents, avec leur révision et leur date.
