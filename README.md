@@ -291,10 +291,10 @@ compte a le droit `articles.bom_import`, et reste grisée sinon.
   chargés ; les documents ont leur propre ligne. Pour un ensemble en échec : configurations,
   codes d'ouverture de SolidWorks, et l'état de chaque composant.
 - **Envoi** : seulement si l'état PDM figure parmi les états libérés (un état vide refuse la
-  nomenclature) et si la révision est renseignée. Lue dans le tableau du plan, la
-  nomenclature porte la révision du plan ; en repli sur l'assemblage, le plan et le modèle
-  doivent porter la même révision. La nomenclature part après les documents, avec leur
-  révision et leur date.
+  nomenclature) et si la révision du plan est renseignée. La nomenclature porte toujours la
+  révision du plan, qu'elle soit lue dans son tableau ou dans l'assemblage : le modèle peut
+  avoir sa propre révision, elle ne fait pas foi. La nomenclature part après les documents,
+  avec leur révision et leur date.
 - **Échecs** : un ensemble en échec est retenu sur le poste avec l'empreinte de son plan et
   de son assemblage, et n'est rouvert que si l'un des deux change, si l'inventaire demande une
   relecture, ou par « Comparer toutes les BOM ».
@@ -342,7 +342,8 @@ compte a le droit `articles.bom_import`, et reste grisée sinon.
 | Même révision qu'une saisie manuelle, contenu différent | 200 `ok`, la version du PDM remplace la saisie |
 | Même révision qu'une saisie manuelle, même contenu | `unchanged`, la version devient `askthem` |
 | Révision antérieure dans le PDM | non envoyée |
-| Plan et modèle à des révisions différentes | BOM non envoyée, motif dans le journal |
+| Plan et modèle à des révisions différentes | la révision du plan fait foi, pour les documents comme pour la BOM |
+| Plan sans révision | ni documents ni BOM ; la révision du modèle n'est jamais empruntée |
 | BOM désactivée dans l'inventaire | ignorée, sans erreur |
 | « Redemander l'extraction » dans l'inventaire | relu même si l'empreinte n'a pas bougé |
 | Empreinte inchangée, pas de relance | assemblage non rouvert |
